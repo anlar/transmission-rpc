@@ -1,6 +1,5 @@
 import calendar
 import datetime
-import time
 from typing import Any
 
 import pytest
@@ -223,16 +222,19 @@ def test_torrent_representation() -> None:
     ]
 
     # Zero date check
-    data_zero_date = {
-        "id": 1,
-        "activity_date": time.mktime((2008, 12, 11, 11, 15, 30, 0, 0, -1)),
-        "added_date": time.mktime((2008, 12, 11, 8, 5, 10, 0, 0, -1)),
-        "start_date": time.mktime((2008, 12, 11, 9, 10, 5, 0, 0, -1)),
-        "done_date": 0,
-    }
-
-    torrent_zero = transmission_rpc.Torrent(fields=data_zero_date)
-    assert torrent_zero.done_date is None
+    dates = [
+        "activity_date",
+        "added_date",
+        "start_date",
+        "done_date",
+        "date_created",
+        "edit_date",
+        "manual_announce_time",
+    ]
+    torrent_zero = transmission_rpc.Torrent(fields={"id": 1, **dict.fromkeys(dates, 0)})
+    for name in dates:
+        assert getattr(torrent_zero, name) is None
+    assert transmission_rpc.Torrent(fields={"id": 1, "manual_announce_time": -1}).manual_announce_time is None
 
 
 def test_torrent_properties_access() -> None:
@@ -333,7 +335,7 @@ def test_activity_date_handles_zero_value() -> None:
     }
 
     torrent = transmission_rpc.Torrent(fields=data)
-    assert torrent.activity_date
+    assert torrent.activity_date is None
 
 
 def test_jsonrpc_2_torrent_fields() -> None:

@@ -28,6 +28,11 @@ def _truncate_percent(percent: float) -> float:
     return math.floor(percent * 100) / 100
 
 
+def _datetime(timestamp: int) -> datetime | None:
+    """Convert a Transmission timestamp, ``0`` or negative (never / not set) to ``None``."""
+    return datetime.fromtimestamp(timestamp, timezone.utc) if timestamp > 0 else None
+
+
 def get_status(code: int) -> str:
     """Get the torrent status using new status codes"""
     return _STATUS_NEW_MAPPING.get(code) or f"unknown status {code}"
@@ -463,11 +468,11 @@ class Torrent(Container):
         return self._get_field("creator")
 
     @property
-    def date_created(self) -> datetime:
+    def date_created(self) -> datetime | None:
         """
         The date when the torrent file was created (by the torrent creator).
         """
-        return datetime.fromtimestamp(self._get_field("date_created"), timezone.utc)
+        return _datetime(self._get_field("date_created"))
 
     @property
     def desired_available(self) -> int:
@@ -503,14 +508,14 @@ class Torrent(Container):
         return self._get_field("download_limited")
 
     @property
-    def edit_date(self) -> datetime:
+    def edit_date(self) -> datetime | None:
         """
         The last time during this session that a rarely-changing field
         changed -- e.g. any tr_torrent_metainfo field (trackers, filenames, name)
         or download directory. RPC clients can monitor this to know when
         to reload fields that rarely change.
         """
-        return datetime.fromtimestamp(self._get_field("edit_date"), timezone.utc)
+        return _datetime(self._get_field("edit_date"))
 
     @property
     def error(self) -> int:
@@ -655,8 +660,8 @@ class Torrent(Container):
         return self._get_field("magnet_link")
 
     @property
-    def manual_announce_time(self) -> datetime:
-        return datetime.fromtimestamp(self._get_field("manual_announce_time"), timezone.utc)
+    def manual_announce_time(self) -> datetime | None:
+        return _datetime(self._get_field("manual_announce_time"))
 
     @property
     def max_connected_peers(self) -> int:
@@ -939,38 +944,29 @@ class Torrent(Container):
         return float(self._get_field("upload_ratio"))
 
     @property
-    def activity_date(self) -> datetime:
+    def activity_date(self) -> datetime | None:
         """
         The last time we uploaded or downloaded piece data on this torrent.
         the attribute ``activityDate`` as ``datetime.datetime`` in **UTC timezone**.
-
-        .. note::
-
-            raw ``activityDate`` value could be ``0`` for never activated torrent,
-            therefore it can't always be converted to local timezone.
+        ``None`` for never activated torrent.
         """
 
-        return datetime.fromtimestamp(self._get_field("activity_date"), timezone.utc)
+        return _datetime(self._get_field("activity_date"))
 
     @property
-    def added_date(self) -> datetime:
+    def added_date(self) -> datetime | None:
         """When the torrent was first added."""
-        return datetime.fromtimestamp(self._get_field("added_date"), timezone.utc)
+        return _datetime(self._get_field("added_date"))
 
     @property
-    def start_date(self) -> datetime:
+    def start_date(self) -> datetime | None:
         """raw field ``startDate`` as ``datetime.datetime`` in **utc timezone**."""
-        return datetime.fromtimestamp(self._get_field("start_date"), timezone.utc)
+        return _datetime(self._get_field("start_date"))
 
     @property
     def done_date(self) -> datetime | None:
         """the attribute "doneDate" as datetime.datetime. returns None if "doneDate" is invalid."""
-        done_date = self._get_field("done_date")
-        # Transmission might forget to set doneDate which is initialized to zero,
-        # so if doneDate is zero return None
-        if done_date == 0:
-            return None
-        return datetime.fromtimestamp(done_date, timezone.utc)
+        return _datetime(self._get_field("done_date"))
 
     def format_eta(self) -> str:
         """

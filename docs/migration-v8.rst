@@ -95,6 +95,11 @@ A first pass over your own code before upgrading::
   changes when ``get_session()`` is called again. Call it again to get
   current values.
 
+* ``Torrent`` date properties (``activity_date``, ``added_date``,
+  ``start_date``, ``date_created``, ``edit_date``, ``manual_announce_time``)
+  return ``None`` instead of a 1970 date when Transmission reports no date,
+  like ``done_date`` already did.
+
 * Raw RPC dictionaries on ``Container`` subclasses (``Torrent.fields``,
   ``Session.fields``, ...) use snake_case names when talking to Transmission 4.1+
   JSON-RPC 2.0. Public properties already handle both naming schemes. Code that
