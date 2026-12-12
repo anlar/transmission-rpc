@@ -88,6 +88,10 @@ A first pass over your own code before upgrading::
   which is ``[urls]``; use ``[[url] for url in urls]`` to announce to every
   tracker.
 
+* ``Torrent.ratio`` and ``Torrent.upload_ratio`` return ``None`` instead of
+  Transmission's ``-1`` (no ratio) and ``-2`` (infinite ratio), like ``eta``
+  already did for its negative values.
+
 * ``Torrent.progress`` is rounded down, so an unfinished torrent never reports
   ``100.0``. To test for completion, use ``left_until_done == 0``.
 

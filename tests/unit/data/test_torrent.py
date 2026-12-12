@@ -122,6 +122,10 @@ def test_torrent_progress_and_availability() -> None:
 
     # Ratio
     assert t.ratio == 1.0
+    for sentinel in (-1, -2):
+        t_sentinel = Torrent(fields={"id": 1, "upload_ratio": sentinel})
+        assert t_sentinel.ratio is None
+        assert t_sentinel.upload_ratio is None
 
     # Progress ZeroDivisionError check
     # Create new fields dict with percentDone missing to trigger calculation

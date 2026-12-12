@@ -839,8 +839,16 @@ class Torrent(Container):
         return self._get_field("upload_limited")
 
     @property
-    def upload_ratio(self) -> float:
-        return float(self._get_field("upload_ratio"))
+    def upload_ratio(self) -> float | None:
+        """
+        upload/download ratio.
+
+        ``None`` when Transmission reports a negative value: ``-1`` when the ratio
+        is not available (e.g. a magnet link without metadata), ``-2`` for an
+        infinite ratio.
+        """
+        ratio = float(self._get_field("upload_ratio"))
+        return ratio if ratio >= 0 else None
 
     @property
     def wanted(self) -> list[int]:
@@ -932,11 +940,11 @@ class Torrent(Container):
                 return 0.0
 
     @property
-    def ratio(self) -> float:
+    def ratio(self) -> float | None:
         """
-        upload/download ratio.
+        upload/download ratio, same as :py:attr:`upload_ratio`.
         """
-        return float(self._get_field("upload_ratio"))
+        return self.upload_ratio
 
     @property
     def activity_date(self) -> datetime:
